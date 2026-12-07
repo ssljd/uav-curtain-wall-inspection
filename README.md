@@ -1,23 +1,24 @@
 # UAV Curtain-Wall Inspection
 
-An AirSim-based research prototype for UAV route planning, stand-off distance adjustment, and fa莽ade image acquisition in building curtain-wall inspection scenarios.
+An AirSim-based research prototype for UAV route planning, stand-off distance adjustment, and facade image acquisition in building curtain-wall inspection scenarios.
 
-> 鍩轰簬 AirSim 鐨勬棤浜烘満寤虹瓚骞曞宸℃鐮旂┒鍘熷瀷锛屾兜鐩栬埅绾胯В鏋愩€佸潗鏍囪浆鎹€佽矾寰勮皟鏁淬€佷豢鐪熼琛屼笌鍥惧儚閲囬泦銆?
+> 基于 AirSim 的无人机建筑幕墙巡检研究原型，涵盖航线解析、坐标转换、路径调整、仿真飞行与图像采集。
+
 ## Overview
 
-Inspecting high-rise curtain walls manually is time-consuming and can expose operators to safety risks. This project explores a simulation workflow in which a multirotor follows a planned fa莽ade-inspection route and collects visual data for later defect analysis.
+Inspecting high-rise curtain walls manually is time-consuming and can expose operators to safety risks. This project explores a simulation workflow in which a multirotor follows a planned facade-inspection route and collects visual data for subsequent defect analysis.
 
-The current repository focuses on the **flight and data-acquisition layer**. It converts KML waypoints into AirSim coordinates, adjusts the route using LiDAR-derived distance measurements, executes waypoint flight, and supports manual image or video capture. Experimental controllers and obstacle-avoidance modules are included for further study.
+The repository focuses on the **flight and data-acquisition layer**. It converts KML waypoints into AirSim coordinates, adjusts the route using LiDAR-derived distance measurements, executes waypoint flight, and supports manual image or video capture. Experimental controllers and obstacle-avoidance modules are also retained for further study.
 
 ## Key Features
 
-- **KML route parsing** 鈥?reads waypoints, altitude, heading, and gimbal-pitch information from planned routes.
-- **Coordinate conversion** 鈥?converts GPS coordinates into a local North-East coordinate system for AirSim execution.
-- **Route adjustment** 鈥?translates planned paths to maintain a configurable stand-off distance from the fa莽ade.
-- **LiDAR-assisted positioning** 鈥?measures the simulated distance between the UAV and the target surface.
-- **Autonomous waypoint flight** 鈥?handles connection, takeoff, route execution, return, landing, and API-control release.
-- **Manual acquisition controls** 鈥?supports keyboard flight control, still-image capture, and video recording.
-- **Experimental control modules** 鈥?includes Carrot-based trajectory tracking, LQR control, APF avoidance, and multi-UAV scaffolding.
+- **KML route parsing** - reads waypoints, altitude, heading, and gimbal-pitch information from planned routes.
+- **Coordinate conversion** - converts GPS coordinates into a local North-East coordinate system for AirSim execution.
+- **Route adjustment** - translates planned paths to maintain a configurable stand-off distance from the facade.
+- **LiDAR-assisted positioning** - measures the simulated distance between the UAV and the target surface.
+- **Autonomous waypoint flight** - handles connection, takeoff, route execution, return, landing, and API-control release.
+- **Manual acquisition controls** - supports keyboard flight control, still-image capture, and video recording.
+- **Experimental control modules** - includes Carrot-based trajectory tracking, LQR control, APF avoidance, and multi-UAV scaffolding.
 
 ## Workflow
 
@@ -43,7 +44,7 @@ Image / video acquisition
 ## Route Planning and Adjustment
 
 <p align="center">
-  <img src="img/NAP鑸嚎瑙勫垝姝ラ.png" width="620" alt="Route-planning workflow">
+  <img src="img/NAP%E8%88%AA%E7%BA%BF%E8%A7%84%E5%88%92%E6%AD%A5%E9%AA%A4.png" width="620" alt="Route-planning workflow">
   <br>
   <sub>Route-planning workflow used to prepare the inspection path.</sub>
 </p>
@@ -54,7 +55,7 @@ Image / video acquisition
   <sub>Path points before execution and stand-off distance adjustment.</sub>
 </p>
 
-The path-processing module uses the takeoff location as a geographic reference, converts each waypoint into local coordinates, estimates the route direction, and applies a lateral or normal offset. During execution, LiDAR measurements can be used to refine the distance between the UAV and the fa莽ade.
+The path-processing module uses the takeoff location as a geographic reference, converts each waypoint into local coordinates, estimates the route direction, and applies a lateral or normal offset. During execution, LiDAR measurements can be used to refine the distance between the UAV and the facade.
 
 ## Demonstrations
 
@@ -76,17 +77,17 @@ The path-processing module uses the takeoff location as a geographic reference, 
 
 ```text
 .
-鈹溾攢鈹€ main.py                     # Main route-execution workflow
-鈹溾攢鈹€ keyboard_control.py         # Manual flight and acquisition controls
-鈹溾攢鈹€ path.py                     # KML parsing, coordinate conversion, route adjustment
-鈹溾攢鈹€ lidar.py                    # LiDAR access and distance measurement
-鈹溾攢鈹€ UavAgent.py                 # UAV state and control utilities
-鈹溾攢鈹€ airsim_tracking_carrot.py   # Experimental trajectory-tracking controller
-鈹溾攢鈹€ airsim_avoid_APF.py         # Experimental APF obstacle-avoidance controller
-鈹溾攢鈹€ ObstacleDetection/          # Depth/segmentation obstacle-perception modules
-鈹溾攢鈹€ path/                       # Example KML route files
-鈹溾攢鈹€ img/                        # Documentation images
-鈹斺攢鈹€ requirements.txt            # Python dependencies
+|-- main.py                     # Main route-execution workflow
+|-- keyboard_control.py         # Manual flight and acquisition controls
+|-- path.py                     # KML parsing, coordinate conversion, route adjustment
+|-- lidar.py                    # LiDAR access and distance measurement
+|-- UavAgent.py                 # UAV state and control utilities
+|-- airsim_tracking_carrot.py   # Experimental trajectory-tracking controller
+|-- airsim_avoid_APF.py         # Experimental APF obstacle-avoidance controller
+|-- ObstacleDetection/          # Depth/segmentation obstacle-perception modules
+|-- path/                       # Example KML route files
+|-- img/                        # Documentation images
+`-- requirements.txt            # Python dependencies
 ```
 
 ## Installation
@@ -144,7 +145,7 @@ python keyboard_control.py
 | Depth and segmentation-based obstacle perception | Experimental |
 | Carrot, LQR, and APF control modules | Experimental |
 | Multi-UAV execution | Experimental scaffold |
-| Fa莽ade-defect recognition model | Not included in this repository |
+| Facade-defect recognition model | Not included in this repository |
 | Real-world flight validation | Not included |
 
 ## Limitations and Safety
@@ -154,9 +155,12 @@ python keyboard_control.py
 - AirSim scene names, vehicle names, KML paths, sensor configuration, and geographic reference values may need to be adjusted before running.
 - Do not deploy the code on real aircraft without independent safety review, testing, regulatory compliance, and fail-safe design.
 
-## 涓枃绠€浠?
-鏈」鐩潰鍚戝缓绛戝箷澧欏贰妫€鍦烘櫙锛岀爺绌舵棤浜烘満鍦?AirSim 浠跨湡鐜涓殑鑸嚎鎵ц鍜屽浘鍍忛噰闆嗘祦绋嬨€傜郴缁熻兘澶熻鍙?KML 鑸偣锛屽皢 GPS 鍧愭爣杞崲涓烘湰鍦板潗鏍囷紝缁撳悎 LiDAR 璺濈瀵硅埅绾胯繘琛岃皟鏁达紝骞跺畬鎴愯捣椋炪€佽埅鐐归琛屻€佽繑鑸€侀檷钀戒互鍙婂浘鍍忔垨瑙嗛閲囬泦銆?
-褰撳墠浠撳簱鐨勯噸鐐规槸**鑸嚎涓庢暟鎹噰闆嗗眰**锛屼笉鍖呭惈瀹屾暣鐨勫箷澧欑己闄疯瘑鍒ā鍨嬶紝涔熸湭瀹屾垚鐪熷疄鏃犱汉鏈洪琛岄獙璇併€侰arrot銆丩QR銆佷汉宸ュ娍鍦洪伩闅滃拰澶氭満鎵ц浠ｇ爜浣滀负瀹為獙妯″潡淇濈暀锛屼究浜庡悗缁爺绌跺拰鎵╁睍銆?
+## 中文简介
+
+本项目面向建筑幕墙巡检场景，研究无人机在 AirSim 仿真环境中的航线执行和图像采集流程。系统能够读取 KML 航点，将 GPS 坐标转换为本地坐标，结合 LiDAR 距离对航线进行调整，并完成起飞、航点飞行、返航、降落以及图像或视频采集。
+
+当前仓库的重点是**航线与数据采集层**，不包含完整的幕墙缺陷识别模型，也未完成真实无人机飞行验证。Carrot、LQR、人工势场避障和多机执行代码作为实验模块保留，便于后续研究和扩展。
+
 ## References
 
 - [Microsoft AirSim](https://github.com/microsoft/AirSim)
