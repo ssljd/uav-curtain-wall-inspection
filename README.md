@@ -1,105 +1,163 @@
-# UAV intelligent route planning and acquisition of building curtain wall images
-#### 摘要
-针对建筑幕墙出现的面板破损脱落、移位变形等问题及灾后的应急性快速安全检测，利用无人机搭载深度学习模型，考虑烟雾污渍、环境影像的投射和倒影等因素对检测结果的干扰识别，研究基于无人机智能航线规划与摄像的玻璃幕墙图像采集，解决人工操控无人机耗时耗力的低效作业方式；研究适用于无人机搭载巡检识别一体化系统，解决二安全航测只能规划、大规模数据实时处理分析、基于深度学习的破损、移位、变形等实时检测、通信实时传输、检测结果数字信息可视化等问题；研究玻璃幕墙检测结果工程档案的信息化系统，解决检测结果数字化保存及检测结果数据库的构建问题。
+# UAV Curtain-Wall Inspection
 
+An AirSim-based research prototype for UAV route planning, stand-off distance adjustment, and fa莽ade image acquisition in building curtain-wall inspection scenarios.
 
-## 目录
-  * [安装](#安装)              
-  * [内容](#内容)
-    + [键盘控制](#键盘控制)
-    + [NAP航线规划](#NAP航线规划)
-    + [路径调整](#路径调整)
-    + [避障](#避障)
-    + + [障碍物检测](#障碍物检测)
-    + + ~~避障算法~~
-  * [资料汇总](#资料汇总)
+> 鍩轰簬 AirSim 鐨勬棤浜烘満寤虹瓚骞曞宸℃鐮旂┒鍘熷瀷锛屾兜鐩栬埅绾胯В鏋愩€佸潗鏍囪浆鎹€佽矾寰勮皟鏁淬€佷豢鐪熼琛屼笌鍥惧儚閲囬泦銆?
+## Overview
 
+Inspecting high-rise curtain walls manually is time-consuming and can expose operators to safety risks. This project explores a simulation workflow in which a multirotor follows a planned fa莽ade-inspection route and collects visual data for later defect analysis.
 
-## 安装
-    $ git clone https://github.com/ssljd/Based-on-UAV-intelligent-route-planning-and-Curtain-wall-image-acquisition-technology
-    $ cd Based-on-UAV-intelligent-route-planning-and-Curtain-wall-image-acquisition-technology/
-    $ pip install -r requirements.txt
+The current repository focuses on the **flight and data-acquisition layer**. It converts KML waypoints into AirSim coordinates, adjusts the route using LiDAR-derived distance measurements, executes waypoint flight, and supports manual image or video capture. Experimental controllers and obstacle-avoidance modules are included for further study.
 
-## 内容
-#### 键盘控制
-| 键盘 | 功能 |
-| :-----: | :-----: |
-| k | 获取无人机控制 |
-| l | 释放无人机控制 |
-| w | 控制无人机前进 |
-| s | 控制无人机后退 |
-| a | 控制无人机左移 |
-| d | 控制无人机右移 |
-| $\downarrow$ | 控制无人机下降 |
-| $\uparrow$ | 控制无人机上升 |
-| $\leftarrow$ | 控制无人机左转 |
-| $\rightarrow$ | 控制无人机右转 |
-| enter | 拍照 |
-| r | 开始录制 |
-| q | 停止录制 |
+## Key Features
 
-#### NAP航线规划
-<p align="center"><img src="img/NAP航线规划步骤.png" width="480"\></p>
+- **KML route parsing** 鈥?reads waypoints, altitude, heading, and gimbal-pitch information from planned routes.
+- **Coordinate conversion** 鈥?converts GPS coordinates into a local North-East coordinate system for AirSim execution.
+- **Route adjustment** 鈥?translates planned paths to maintain a configurable stand-off distance from the fa莽ade.
+- **LiDAR-assisted positioning** 鈥?measures the simulated distance between the UAV and the target surface.
+- **Autonomous waypoint flight** 鈥?handles connection, takeoff, route execution, return, landing, and API-control release.
+- **Manual acquisition controls** 鈥?supports keyboard flight control, still-image capture, and video recording.
+- **Experimental control modules** 鈥?includes Carrot-based trajectory tracking, LQR control, APF avoidance, and multi-UAV scaffolding.
 
-#### 路径调整
-<p align="center"><img src="img/path_point.jpg" width="480"\></p>
+## Workflow
 
-- 坐标转换  
-坐标转换使用的原理是GPS转化成局部坐标系（将无人机的起飞点的GPS坐标作为参考值）：先将经纬度从度数转换为弧度，将无人机的起飞点的GPS坐标的经纬度也从度数转化成弧度，分别获取NAP和GPS参考坐标经度对应弧度的正弦余弦值,通过其正余弦值的差值获得NAP经纬度与GPS参考坐标的差距比例，再乘以地球半径获得NAP在GPS环境下的坐标系，其具体公式如下：
-> $a = lat_{ref} \times\frac{\pi}{180}$, $b=lat\times\frac{\pi}{180}$, $c = lon \times\frac{\pi}{180}$, $d = lon_{ref} \times\frac{\pi}{180}$  
-> 
-> $x = k(\cos a\times \sin b - \sin a \times \cos b \times \cos (c-a))\times 637100$  
-> 
-> $y=k(\cos b \times \sin (c-d))\times 637100$  
-> 
-> 其中 $lat_{ref}$ 是参考坐标经度, $lon_{ref}$ 是参考坐标纬度, $lat$ 是当前坐标经度, $lon$ 是当前坐标纬度。  
+```text
+KML flight plan
+      |
+      v
+Waypoint and camera-parameter parsing
+      |
+      v
+GPS-to-local coordinate conversion
+      |
+      v
+Route offset and LiDAR distance adjustment
+      |
+      v
+AirSim waypoint execution
+      |
+      v
+Image / video acquisition
+```
 
-- 调整路径
-1.	获取航线路径在XOY面上的斜率k
-> $k = \frac{y_2-y_1}{x_2-x_1}$  
-2.	将斜率k转化为角度θ
-> $\theta = \arctan (k)$
-3.	调整航线路径的xy值
-> $\Delta dis = dis_{tar} - dis$
->
-> $\Delta x = \cos (\theta + \frac{\pi}{2}) \times \Delta dis$  
->
-> $\Delta y = \sin (\theta + \frac{\pi}{2}) \times \Delta dis$
->
-> $x = x + \Delta x$  
->
-> $y = y + \Delta y$
->
-> 其中 $dis_{tar}$代表的是目标距离
+## Route Planning and Adjustment
 
-#### 避障
-##### 障碍物检测
-1.	获取DepthPlanar（平面深度图像）、DepthPerspective（透视深度图像）和Segmentation（分割图像）三种类型图像。
-2.	通过DepthPlanar和DepthPerspective来获取障碍物的方向，并计算其相对位置。
-3.	利用Segmentation图像将图像中的每个像素点分配到不同的类别中，如背景、人、车、树等。
-4.	对每个类别对象进行逐个检测，利用该类别对相应的像素点与DepthPerspective（透视深度图像）进行计算，获取它的距离，然后与设定的阈值进行对比，如果小于阈值，获取该物体的最大最小位置，生成Box3D对象。
+<p align="center">
+  <img src="img/NAP鑸嚎瑙勫垝姝ラ.png" width="620" alt="Route-planning workflow">
+  <br>
+  <sub>Route-planning workflow used to prepare the inspection path.</sub>
+</p>
 
-## 成果展示
-#### 无人机智能航线规划采集建筑幕墙图像视频
-https://www.bilibili.com/video/BV11h4y1f7dh/
+<p align="center">
+  <img src="img/path_point.jpg" width="620" alt="Planned route and adjusted route points">
+  <br>
+  <sub>Path points before execution and stand-off distance adjustment.</sub>
+</p>
 
-#### 多线程无人机智能航线规划采集建筑幕墙图像视频
-https://www.bilibili.com/video/BV1th4y177Ng/
+The path-processing module uses the takeoff location as a geographic reference, converts each waypoint into local coordinates, estimates the route direction, and applies a lateral or normal offset. During execution, LiDAR measurements can be used to refine the distance between the UAV and the fa莽ade.
 
-## 资料汇总
-| 相关资料 | 链接地址 |
-| :-----: | :-----: |
-| Airsim官方文档 | [link](https://github.com/microsoft/AirSim) |
-| Airsim | [link](https://microsoft.github.io/AirSim/) |
-| Airsim环境搭建 | [link](https://blog.csdn.net/qq_41071754/article/details/119561844) |
-| Airsim和python环境搭建 | [link](https://blog.csdn.net/dbqwcl/article/details/128618922?csdn_share_tail=%7B%22type%22%3A%22blog%22%2C%22rType%22%3A%22article%22%2C%22rId%22%3A%22128618922%22%2C%22source%22%3A%22unlogin%22%7D) |
-| UE4加载本地倾斜模型流程 | [link](https://www.bilibili.com/video/BV1fT4y1v7JE/?share_source=copy_web&vd_source=c1672af9d0b6d625c84667b5a523677a) |
-| cesiumlab工具下载 | [link](http://www.cesiumlab.com/) |
-| osg2cesiumApp工具下载 | [link](https://www.jianshu.com/p/e1ee883ff7a5) |
-| Airsim雷达使用 | [link](https://blog.csdn.net/joeshuai/article/details/122191910) |
-| lidar数据获取并显示 | [link](https://ldgcug.github.io/2019/08/30/Airsim/%E5%88%9D%E8%AF%86Airsim%EF%BC%88%E5%8D%81%EF%BC%89%E4%B9%8BLidar%E6%95%B0%E6%8D%AE%E8%8E%B7%E5%8F%96%E5%B9%B6%E6%98%BE%E7%A4%BA/) |
- | NAP软件工具 | [link](http://www.cesiumlab.com/) |
-| NAP使用说明 |  [link](https://www.yuque.com/u2146681/nfp_manual) |
-| NAP教程视频 | [link](https://www.bilibili.com/video/BV1RM4y1g7Gw/?p=1&share_medium=android&share_plat=android&share_session_id=9a596187-75ab-4dd6-9757-a6a6fe304a87&share_source=COPY&share_tag=s_i&timestamp=1632791496&unique_k=52zV6x&vd_source=c1672af9d0b6d625c84667b5a523677a) |
-| 人工势场法(APF)避障 | [link](https://blog.csdn.net/k_kun/article/details/126036987?spm=1001.2014.3001.5502) |
-| Airsim学习日志 | [link](https://blog.csdn.net/k_kun/category_11892372.html) |
+## Demonstrations
+
+| Demo | Link |
+|---|---|
+| UAV route planning and curtain-wall image acquisition | [Watch on Bilibili](https://www.bilibili.com/video/BV11h4y1f7dh/) |
+| Multi-threaded UAV route execution and acquisition | [Watch on Bilibili](https://www.bilibili.com/video/BV1th4y177Ng/) |
+
+## Technology Stack
+
+- Python
+- Microsoft AirSim
+- OpenCV and Pillow
+- NumPy and SciPy
+- Beautiful Soup for KML/XML parsing
+- LiDAR, depth, and segmentation data from AirSim
+
+## Repository Structure
+
+```text
+.
+鈹溾攢鈹€ main.py                     # Main route-execution workflow
+鈹溾攢鈹€ keyboard_control.py         # Manual flight and acquisition controls
+鈹溾攢鈹€ path.py                     # KML parsing, coordinate conversion, route adjustment
+鈹溾攢鈹€ lidar.py                    # LiDAR access and distance measurement
+鈹溾攢鈹€ UavAgent.py                 # UAV state and control utilities
+鈹溾攢鈹€ airsim_tracking_carrot.py   # Experimental trajectory-tracking controller
+鈹溾攢鈹€ airsim_avoid_APF.py         # Experimental APF obstacle-avoidance controller
+鈹溾攢鈹€ ObstacleDetection/          # Depth/segmentation obstacle-perception modules
+鈹溾攢鈹€ path/                       # Example KML route files
+鈹溾攢鈹€ img/                        # Documentation images
+鈹斺攢鈹€ requirements.txt            # Python dependencies
+```
+
+## Installation
+
+### Prerequisites
+
+1. A working [Microsoft AirSim](https://github.com/microsoft/AirSim) multirotor environment.
+2. Python and pip.
+3. An AirSim scene configured with the vehicle, cameras, and sensors required by the selected script.
+
+### Set up the project
+
+```bash
+git clone https://github.com/ssljd/uav-curtain-wall-inspection.git
+cd uav-curtain-wall-inspection
+pip install -r requirements.txt
+```
+
+## Usage
+
+### Planned route execution
+
+1. Start the AirSim simulation environment.
+2. Check the KML path configured in `main.py`.
+3. Review the reference GPS position, target distance, camera, and yaw settings.
+4. Run:
+
+```bash
+python main.py
+```
+
+### Manual control and acquisition
+
+```bash
+python keyboard_control.py
+```
+
+| Key | Action |
+|---|---|
+| `K` / `L` | Acquire control and take off / land and release control |
+| `W` `A` `S` `D` | Move forward, left, backward, and right |
+| Arrow keys | Adjust altitude and yaw |
+| `Enter` | Capture an image |
+| `R` / `Q` | Start / stop recording |
+
+## Implementation Status
+
+| Area | Status |
+|---|---|
+| KML parsing and waypoint extraction | Implemented |
+| GPS-to-local coordinate conversion | Implemented |
+| Route translation and LiDAR distance adjustment | Implemented |
+| AirSim takeoff, waypoint flight, return, and landing | Implemented |
+| Keyboard flight and image/video acquisition | Implemented |
+| Depth and segmentation-based obstacle perception | Experimental |
+| Carrot, LQR, and APF control modules | Experimental |
+| Multi-UAV execution | Experimental scaffold |
+| Fa莽ade-defect recognition model | Not included in this repository |
+| Real-world flight validation | Not included |
+
+## Limitations and Safety
+
+- This repository is a **research and simulation prototype**, not a production flight-control system.
+- Several controller and obstacle-avoidance calls are retained as experimental modules and are not enabled in the default execution path.
+- AirSim scene names, vehicle names, KML paths, sensor configuration, and geographic reference values may need to be adjusted before running.
+- Do not deploy the code on real aircraft without independent safety review, testing, regulatory compliance, and fail-safe design.
+
+## 涓枃绠€浠?
+鏈」鐩潰鍚戝缓绛戝箷澧欏贰妫€鍦烘櫙锛岀爺绌舵棤浜烘満鍦?AirSim 浠跨湡鐜涓殑鑸嚎鎵ц鍜屽浘鍍忛噰闆嗘祦绋嬨€傜郴缁熻兘澶熻鍙?KML 鑸偣锛屽皢 GPS 鍧愭爣杞崲涓烘湰鍦板潗鏍囷紝缁撳悎 LiDAR 璺濈瀵硅埅绾胯繘琛岃皟鏁达紝骞跺畬鎴愯捣椋炪€佽埅鐐归琛屻€佽繑鑸€侀檷钀戒互鍙婂浘鍍忔垨瑙嗛閲囬泦銆?
+褰撳墠浠撳簱鐨勯噸鐐规槸**鑸嚎涓庢暟鎹噰闆嗗眰**锛屼笉鍖呭惈瀹屾暣鐨勫箷澧欑己闄疯瘑鍒ā鍨嬶紝涔熸湭瀹屾垚鐪熷疄鏃犱汉鏈洪琛岄獙璇併€侰arrot銆丩QR銆佷汉宸ュ娍鍦洪伩闅滃拰澶氭満鎵ц浠ｇ爜浣滀负瀹為獙妯″潡淇濈暀锛屼究浜庡悗缁爺绌跺拰鎵╁睍銆?
+## References
+
+- [Microsoft AirSim](https://github.com/microsoft/AirSim)
+- [AirSim documentation](https://microsoft.github.io/AirSim/)
