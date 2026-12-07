@@ -1,8 +1,8 @@
 # UAV Curtain-Wall Inspection
 
-An AirSim-based research prototype for UAV route planning, stand-off distance adjustment, and facade image acquisition in building curtain-wall inspection scenarios.
+[English](README.md) | [简体中文](README_zh-CN.md)
 
-> 基于 AirSim 的无人机建筑幕墙巡检研究原型，涵盖航线解析、坐标转换、路径调整、仿真飞行与图像采集。
+An AirSim-based research prototype for UAV route planning, stand-off distance adjustment, and facade image acquisition in building curtain-wall inspection scenarios.
 
 ## Overview
 
@@ -154,12 +154,6 @@ python keyboard_control.py
 - Several controller and obstacle-avoidance calls are retained as experimental modules and are not enabled in the default execution path.
 - AirSim scene names, vehicle names, KML paths, sensor configuration, and geographic reference values may need to be adjusted before running.
 - Do not deploy the code on real aircraft without independent safety review, testing, regulatory compliance, and fail-safe design.
-
-## 中文简介
-
-本项目面向建筑幕墙巡检场景，研究无人机在 AirSim 仿真环境中的航线执行和图像采集流程。系统能够读取 KML 航点，将 GPS 坐标转换为本地坐标，结合 LiDAR 距离对航线进行调整，并完成起飞、航点飞行、返航、降落以及图像或视频采集。
-
-当前仓库的重点是**航线与数据采集层**，不包含完整的幕墙缺陷识别模型，也未完成真实无人机飞行验证。Carrot、LQR、人工势场避障和多机执行代码作为实验模块保留，便于后续研究和扩展。
 
 ## References
 
